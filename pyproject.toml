@@ -1,0 +1,52 @@
+[project]
+name = "telegram-business-digest-bot"
+version = "0.1.0"
+description = "Personal Telegram Business digest and Q&A bot powered by Gemini."
+requires-python = ">=3.12"
+dependencies = [
+  "aiogram>=3.6,<4",
+  "alembic>=1.13,<2",
+  "apscheduler>=3.10,<4",
+  "asyncpg>=0.29,<1",
+  "google-genai>=1.0,<2",
+  "pgvector>=0.3,<1",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.7,<3",
+  "pydantic-settings>=2.2,<3",
+  "python-dotenv>=1.0,<2",
+  "redis>=5.0,<6",
+  "sqlalchemy[asyncio]>=2.0,<3",
+  "tenacity>=8.2,<9",
+]
+
+[project.scripts]
+tgbot-digest = "tgbot_digest.main:main"
+tgbot-digest-bot = "tgbot_digest.bot.app:main"
+tgbot-digest-worker = "tgbot_digest.worker.app:main"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2,<9",
+  "pytest-asyncio>=0.23,<1",
+  "ruff>=0.5,<1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tgbot_digest"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
