@@ -1,3 +1,5 @@
+version: "3.8"
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
@@ -25,41 +27,23 @@ services:
       timeout: 5s
       retries: 5
 
-  migrate:
-    build: .
-    env_file:
-      - path: .env
-        required: false
-    depends_on:
-      postgres:
-        condition: service_healthy
-    command: ["alembic", "upgrade", "head"]
-
   bot:
     build: .
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    env_file: .env
     depends_on:
-      migrate:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    command: ["tgbot-digest", "bot"]
+      - postgres
+      - redis
+    command: ["sh", "-c", "alembic upgrade head && tgbot-digest bot"]
 
   worker:
     build: .
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    env_file: .env
     depends_on:
-      migrate:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    command: ["tgbot-digest", "worker"]
+      - postgres
+      - redis
+    command: ["sh", "-c", "alembic upgrade head && tgbot-digest worker"]
 
 volumes:
   postgres-data:
