@@ -21,7 +21,7 @@ Personal Telegram Business bot that collects new messages from official Bot API 
 docker compose up --build
 ```
 
-The `migrate` service applies the initial PostgreSQL/pgvector schema before `bot` and `worker` start.
+The `bot` and `worker` services run `alembic upgrade head` before starting, so the initial PostgreSQL/pgvector schema is applied automatically.
 
 ## Bot commands
 
